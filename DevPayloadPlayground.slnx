@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DevPayloadPlayground.Client/DevPayloadPlayground.Client.csproj" />
+    <Project Path="src/DevPayloadPlayground.Core/DevPayloadPlayground.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DevPayloadPlayground.Client.Tests/DevPayloadPlayground.Client.Tests.csproj" Id="81de3619-b712-46d4-b335-8f63c56d69eb" />
+    <Project Path="tests/DevPayloadPlayground.Core.Tests/DevPayloadPlayground.Core.Tests.csproj" />
+  </Folder>
+</Solution>
