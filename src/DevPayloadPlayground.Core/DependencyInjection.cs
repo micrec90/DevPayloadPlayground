@@ -9,6 +9,7 @@ namespace DevPayloadPlayground.Core
         {
             services.AddSingleton<JwtDecoderService>();
             services.AddScoped<JsonToolService>();
+            services.AddScoped<SchemaValidationService>();
             return services;
         }
     }

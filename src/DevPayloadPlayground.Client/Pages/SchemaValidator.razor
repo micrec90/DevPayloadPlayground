@@ -1,0 +1,128 @@
+﻿@page "/schema-validator"
+@using DevPayloadPlayground.Core.Models
+@using DevPayloadPlayground.Core.Services
+@inject SchemaValidationService SchemaValidationTool
+
+<PageTitle>JSON Schema Validator — DevPayloadPlayground</PageTitle>
+
+<h3>JSON Schema Validator</h3>
+<p class="text-muted">
+    Validates a JSON payload against a JSON Schema locally in your browser using <code>JsonSchema.Net</code>.
+</p>
+
+<div class="mb-3 d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-primary btn-sm" @onclick="Validate">
+        Validate
+    </button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="LoadSample">
+        Load Sample (With Intentional Mismatch)
+    </button>
+    <button type="button" class="btn btn-outline-danger btn-sm" @onclick="Clear">
+        Clear
+    </button>
+</div>
+
+@if (_result is not null)
+{
+    if (!string.IsNullOrEmpty(_result.FatalError))
+    {
+        <div class="alert alert-danger py-2" role="alert">
+            @_result.FatalError
+        </div>
+    }
+    else if (_result.IsValid)
+    {
+        <div class="alert alert-success py-2" role="alert">
+            Payload matches the schema.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning" role="alert">
+            <div class="fw-semibold mb-1">Schema validation failed (@_result.Errors.Count issue(s)):</div>
+            <ul class="mb-0 small">
+                @foreach (var err in _result.Errors)
+                {
+                    <li>
+                        <code class="fw-semibold">@err.InstanceLocation</code> — @err.Message
+                        <span class="text-muted">(@err.SchemaLocation)</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+}
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">JSON Schema</div>
+            <div class="card-body">
+                <textarea class="form-control font-monospace"
+                          rows="14"
+                          placeholder="{ &quot;type&quot;: &quot;object&quot;, ... }"
+                          @bind="_schemaJson"
+                          @bind:event="oninput"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">JSON Payload</div>
+            <div class="card-body">
+                <textarea class="form-control font-monospace"
+                          rows="14"
+                          placeholder="{ ... }"
+                          @bind="_payloadJson"
+                          @bind:event="oninput"></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private const string SampleSchema = """
+        {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "required": ["id", "email", "retries"],
+          "properties": {
+            "id": { "type": "string", "minLength": 3 },
+            "email": { "type": "string" },
+            "retries": { "type": "integer", "minimum": 0, "maximum": 5 }
+          },
+          "additionalProperties": false
+        }
+        """;
+
+    // Intentional mismatch: retries is 99 (max 5) and "extraField" violates additionalProperties: false
+    private const string SamplePayload = """
+        {
+          "id": "svc-1",
+          "email": "dev@example.com",
+          "retries": 99,
+          "extraField": true
+        }
+        """;
+
+    private string? _schemaJson;
+    private string? _payloadJson;
+    private SchemaValidationResult? _result;
+
+    private void Validate() => _result = SchemaValidationTool.Validate(_schemaJson, _payloadJson);
+
+    private void LoadSample()
+    {
+        _schemaJson = SampleSchema.Trim();
+        _payloadJson = SamplePayload.Trim();
+        _result = SchemaValidationTool.Validate(_schemaJson, _payloadJson);
+    }
+
+    private void Clear()
+    {
+        _schemaJson = string.Empty;
+        _payloadJson = string.Empty;
+        _result = null;
+    }
+}
