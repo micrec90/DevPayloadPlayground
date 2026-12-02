@@ -30,6 +30,10 @@
 		  </PackageReference>
 	</ItemGroup>
 
+	<ItemGroup>
+	  <ProjectReference Include="..\..\src\DevPayloadPlayground.Client\DevPayloadPlayground.Client.csproj" />
+	</ItemGroup>
+
 
 
 
