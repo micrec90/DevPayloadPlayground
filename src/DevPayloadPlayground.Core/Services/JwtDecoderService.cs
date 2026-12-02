@@ -12,7 +12,7 @@ namespace DevPayloadPlayground.Core.Services
 
         public JwtDecodeResult? Decode(string? token)
         {
-            if(string.IsNullOrWhiteSpace(token))
+            if (string.IsNullOrWhiteSpace(token))
                 return Fail("Paste a JWT token to inspect its header and payload.");
 
             var parts = token.Split('.');

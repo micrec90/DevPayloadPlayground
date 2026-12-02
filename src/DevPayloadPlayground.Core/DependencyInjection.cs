@@ -8,6 +8,7 @@ namespace DevPayloadPlayground.Core
         public static IServiceCollection AddPayloadPlaygroundCore(this IServiceCollection services)
         {
             services.AddSingleton<JwtDecoderService>();
+            services.AddScoped<JsonToolService>();
             return services;
         }
     }

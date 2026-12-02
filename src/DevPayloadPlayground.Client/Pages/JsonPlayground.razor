@@ -1,0 +1,99 @@
+﻿@page "/json-formatter"
+@using DevPayloadPlayground.Core.Models
+@using DevPayloadPlayground.Core.Services
+@inject JsonToolService JsonTool
+
+<PageTitle>JSON Formatter & Validator — DevPayloadPlayground</PageTitle>
+
+<h3>JSON Formatter &amp; Validator</h3>
+<p class="text-muted">
+    Prettifies, minifies, and validates JSON locally in your browser using <code>System.Text.Json</code>.
+</p>
+
+<div class="mb-3 d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-primary btn-sm" @onclick="Prettify">
+        Prettify
+    </button>
+    <button type="button" class="btn btn-outline-primary btn-sm" @onclick="Minify">
+        Minify
+    </button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="LoadSampleJson">
+        Load Sample
+    </button>
+    <button type="button" class="btn btn-outline-danger btn-sm" @onclick="Clear">
+        Clear
+    </button>
+</div>
+
+@if (_result is not null)
+{
+    if (_result.IsValid)
+    {
+        <div class="alert alert-success py-2" role="alert">
+            Valid JSON.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger py-2" role="alert">
+            <strong>Invalid JSON:</strong> @_result.ErrorMessage
+            @if (_result.LineNumber is not null)
+            {
+                <div class="small mt-1">
+                    Line @(_result.LineNumber.Value + 1), Position @((_result.BytePositionInLine ?? 0) + 1)
+                </div>
+            }
+        </div>
+    }
+}
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Input JSON</div>
+            <div class="card-body">
+                <textarea class="form-control font-monospace"
+                          rows="14"
+                          placeholder="{ &quot;hello&quot;: &quot;world&quot; }"
+                          @bind="_inputJson"
+                          @bind:event="oninput"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center fw-semibold">
+                <span>Output</span>
+                <CopyButton Text="@_result?.OutputJson" />
+            </div>
+            <div class="card-body p-0">
+                <pre class="m-0 p-3 small" style="min-height: 21rem; max-height: 28rem; overflow: auto;"><code>@(_result?.OutputJson ?? string.Empty)</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private const string SampleJson = """
+        {"service":"payload-playground","version":1,"features":["jwt","json","regex","schema"],"active":true,"meta":{"env":"dev","retries":3}}
+        """;
+
+    private string? _inputJson;
+    private JsonFormatResult? _result;
+    
+    private void Prettify() => _result = JsonTool.Format(_inputJson, minify: false);
+    private void Minify() => _result = JsonTool.Format(_inputJson, minify: true);
+
+    private void LoadSampleJson()
+    {
+        _inputJson = SampleJson.Trim();
+        _result = JsonTool.Format(_inputJson, minify: false);
+    }
+
+    private void Clear()
+    {
+        _inputJson = string.Empty;
+        _result = null;
+    }
+}
