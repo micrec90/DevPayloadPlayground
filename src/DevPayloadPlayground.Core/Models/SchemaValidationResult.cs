@@ -1,12 +1,16 @@
 ﻿namespace DevPayloadPlayground.Core.Models
 {
-    public sealed record SchemaValidationError(
+    public sealed record SchemaValidationError
+    (
         string InstanceLocation,
         string SchemaLocation,
-        string Message);
+        string Message
+    );
 
-    public sealed record SchemaValidationResult(
+    public sealed record SchemaValidationResult
+    (
         bool IsValid,
         string? FatalError,
-        IReadOnlyList<SchemaValidationError> Errors);
+        IReadOnlyList<SchemaValidationError> Errors
+    );
 }
