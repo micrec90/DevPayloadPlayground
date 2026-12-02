@@ -1,5 +1,4 @@
 ﻿using DevPayloadPlayground.Core.Services;
-using Xunit;
 
 namespace DevPayloadPlayground.Core.Tests;
 
