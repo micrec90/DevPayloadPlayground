@@ -1,0 +1,45 @@
+﻿@using DevPayloadPlayground.Client.Services
+@inject ClipboardService Clipboard
+
+<button type="button"
+        class="@CssClass"
+        disabled="@string.IsNullOrEmpty(Text)"
+        @onclick="HandleCopyAsync">
+    @(_copied ? CopiedLabel : Label)
+</button>
+
+@code {
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public string Label { get; set; } = "Copy";
+    [Parameter] public string CopiedLabel { get; set; } = "Copied!";
+    [Parameter] public string CssClass { get; set; } = "btn btn-sm btn-outline-secondary";
+
+    private bool _copied;
+    private CancellationTokenSource? _resetCts;
+
+    private async Task HandleCopyAsync()
+    {
+        var success = await Clipboard.CopyAsync(Text);
+        if (!success)
+            return;
+
+        _resetCts?.Cancel();
+        _resetCts?.Dispose();
+        _resetCts = new CancellationTokenSource();
+        var token = _resetCts.Token;
+
+        _copied = true;
+        StateHasChanged();
+
+        try
+        {
+            await Task.Delay(1500, token);
+            _copied = false;
+            StateHasChanged();
+        }
+        catch (TaskCanceledException)
+        {
+            // Ignored when clicked again before timeout expires
+        }
+    }
+}

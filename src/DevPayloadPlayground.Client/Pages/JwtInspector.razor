@@ -1,4 +1,5 @@
 ﻿@page "/jwt-inspector"
+@using DevPayloadPlayground.Client.Components.Common
 @using DevPayloadPlayground.Core.Models
 @using DevPayloadPlayground.Core.Services
 @inject JwtDecoderService JwtDecoder
@@ -73,7 +74,10 @@ else
     <div class="row g-3">
         <div class="col-md-5">
             <div class="card h-100">
-                <div class="card-header fw-semibold">Header</div>
+                <div class="card-header d-flex justify-content-between align-items-center fw-semibold">
+                    <span>Header</span>
+                    <CopyButton Text="@Result.HeaderJson" />
+                </div>
                 <div class="card-body p-0">
                     <pre class="m-0 p-3 small"><code>@Result.HeaderJson</code></pre>
                 </div>
@@ -81,7 +85,10 @@ else
         </div>
         <div class="col-md-7">
             <div class="card h-100">
-                <div class="card-header fw-semibold">Payload</div>
+                <div class="card-header d-flex justify-content-between align-items-center fw-semibold">
+                    <span>Payload</span>
+                    <CopyButton Text="@Result.PayloadJson" />
+                </div>
                 <div class="card-body p-0">
                     <pre class="m-0 p-3 small"><code>@Result.PayloadJson</code></pre>
                 </div>
