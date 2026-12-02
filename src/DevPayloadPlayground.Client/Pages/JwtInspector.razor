@@ -1,0 +1,119 @@
+﻿@page "/jwt-inspector"
+@using DevPayloadPlayground.Core.Models
+@using DevPayloadPlayground.Core.Services
+@inject JwtDecoderService JwtDecoder
+
+<PageTitle>JWT Inspector — DevPayloadPlayground</PageTitle>
+
+<h3>JWT Inspector</h3>
+<p class="text-muted">
+    Decodes JWT headers, payloads, and standard timestamps locally in your browser. Nothing is sent over the network.
+</p>
+
+<div class="mb-3">
+    <label for="jwtInput" class="form-label fw-semibold">JWT Token</label>
+    <textarea id="jwtInput"
+              class="form-control font-monospace"
+              rows="4"
+              placeholder="Paste a JWT (e.g. eyJhbGciOi...)"
+              @bind="TokenInput"
+              @bind:event="oninput"></textarea>
+    <div class="mt-2 d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="LoadSampleToken">
+            Load Sample Token
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-danger" @onclick="ClearToken">
+            Clear
+        </button>
+    </div>
+</div>
+
+@if (!Result.IsSuccess)
+{
+    <div class="alert alert-secondary" role="alert">
+        @Result.ErrorMessage
+    </div>
+}
+else
+{
+    @if (Result.IsExpired is not null)
+    {
+        <div class="alert @(Result.IsExpired.Value ? "alert-warning" : "alert-success")" role="alert">
+            <strong>Status:</strong> @(Result.IsExpired.Value ? "Expired" : "Not yet expired (based on exp vs. current UTC time)")
+        </div>
+    }
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Issued At (iat)</div>
+                    <div class="fw-semibold">@FormatTimestamp(Result.IssuedAt)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Not Before (nbf)</div>
+                    <div class="fw-semibold">@FormatTimestamp(Result.NotBefore)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Expires At (exp)</div>
+                    <div class="fw-semibold">@FormatTimestamp(Result.ExpiresAt)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-5">
+            <div class="card h-100">
+                <div class="card-header fw-semibold">Header</div>
+                <div class="card-body p-0">
+                    <pre class="m-0 p-3 small"><code>@Result.HeaderJson</code></pre>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="card h-100">
+                <div class="card-header fw-semibold">Payload</div>
+                <div class="card-body p-0">
+                    <pre class="m-0 p-3 small"><code>@Result.PayloadJson</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    // Sample token with payload: {"sub":"1234567890","name":"Ada Lovelace","iat":1700000000,"exp":1893456000}
+    private const string SampleJwt =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." +
+        "eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjoxODkzNDU2MDAwfQ." +
+        "SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
+
+    private string? _tokenInput;
+    private JwtDecodeResult? Result => JwtDecoder.Decode(_tokenInput);
+
+    private string? TokenInput
+    {
+        get => _tokenInput;
+        set
+        {
+            if (_tokenInput != value)
+            {
+                _tokenInput = value;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private void LoadSampleToken() => TokenInput = SampleJwt;
+    private void ClearToken() => TokenInput = string.Empty;
+    private static string FormatTimestamp(DateTimeOffset? timestamp) => timestamp.HasValue ? $"{timestamp.Value:yyyy-MM-dd HH:mm:ss} UTC" : "—";
+}

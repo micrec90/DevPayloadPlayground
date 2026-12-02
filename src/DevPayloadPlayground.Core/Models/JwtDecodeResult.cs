@@ -8,7 +8,7 @@
         string? PayloadJson,
         DateTimeOffset? IssuedAt,
         DateTimeOffset? NotBefore,
-        DateTimeOffset? ExpireAt,
+        DateTimeOffset? ExpiresAt,
         bool? IsExpired
     );
 }

@@ -43,7 +43,7 @@ namespace DevPayloadPlayground.Core.Services
                     PayloadJson: payloadPretty,
                     IssuedAt: iat,
                     NotBefore: nbf,
-                    ExpireAt: exp,
+                    ExpiresAt: exp,
                     IsExpired: isExpired);
             }
             catch (FormatException)
